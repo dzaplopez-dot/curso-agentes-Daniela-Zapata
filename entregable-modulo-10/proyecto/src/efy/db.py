@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS perfumes (
     genero         TEXT NOT NULL CHECK (genero IN ('F', 'M', 'U')),
     familia_raw    TEXT,
     familia_base   TEXT NOT NULL,
-    ml             INTEGER NOT NULL DEFAULT 100,
+    ml             INTEGER NOT NULL DEFAULT 65,
     precio         NUMERIC(12, 2) NOT NULL DEFAULT 40000,
     stock          INTEGER NOT NULL DEFAULT 0,
     activo         INTEGER NOT NULL DEFAULT 1
@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS perfumes (
 
 CREATE TABLE IF NOT EXISTS pedidos (
     id          {pk},
+    grupo_id    INTEGER,
     chat_id     TEXT NOT NULL,
     codigo      TEXT NOT NULL REFERENCES perfumes(codigo),
     cantidad    INTEGER NOT NULL DEFAULT 1,
@@ -46,6 +47,15 @@ CREATE TABLE IF NOT EXISTS pedidos (
 CREATE TABLE IF NOT EXISTS sesiones (
     chat_id        TEXT PRIMARY KEY,
     pedido_id      BIGINT,
+    actualizado_en {fecha}
+);
+
+CREATE TABLE IF NOT EXISTS preferencias (
+    chat_id        TEXT PRIMARY KEY,
+    genero         TEXT,
+    familias       TEXT NOT NULL DEFAULT '[]',
+    casas          TEXT NOT NULL DEFAULT '[]',
+    inspiraciones  TEXT NOT NULL DEFAULT '[]',
     actualizado_en {fecha}
 );
 """
@@ -111,9 +121,26 @@ def conectar():
     return Conexion(crudo, "sqlite")
 
 
+def _migrar_grupos(con):
+    if con.dialecto == "sqlite":
+        columnas = {f["name"] for f in con.execute("PRAGMA table_info(pedidos)")}
+    else:
+        columnas = {
+            f["column_name"]
+            for f in con.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_name = 'pedidos'"
+            )
+        }
+    if "grupo_id" not in columnas:
+        con.execute("ALTER TABLE pedidos ADD COLUMN grupo_id INTEGER")
+    con.execute("UPDATE pedidos SET grupo_id = id WHERE grupo_id IS NULL")
+
+
 def inicializar():
     with conectar() as con:
         con.executescript(esquema(con.dialecto))
+        _migrar_grupos(con)
     if config.BACKEND == "postgres":
         return config.DATABASE_URL
     return config.DB_PATH

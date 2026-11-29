@@ -6,20 +6,29 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from efy import config, db, panel, seed
-from efy.agent import AYUDA, Agente
+from efy.agent import Agente
 from efy.texto import formatear_precio
 
 CONVERSACION = [
-    ("hola", "consulta"),
+    ("hola", "bienvenida del asesor"),
     ("busco algo como sauvage para hombre", "consulta"),
-    ("3859", "eleccion"),
-    ("si", "confirmacion"),
+    ("3859 y 2069", "dos referencias en un mensaje"),
+    ("ver carrito", "carrito"),
+    ("si", "confirmacion multiple"),
     ("quiero baccarat rouge", "sin coincidencia"),
     ("algo rico", "dato faltante"),
     ("floral para mujer", "consulta"),
-    ("390", "eleccion"),
-    ("si", "confirmacion"),
+    ("390 y dos unidades de 440", "dos referencias en un mensaje"),
+    ("quitar 390", "editar carrito"),
+    ("cambiar 440 a 1", "editar carrito"),
+    ("cambiar 440 a 2", "editar carrito"),
+    ("390", "reincorporar referencia"),
+    ("ver carrito", "carrito editado"),
+    ("si", "confirmacion multiple"),
     ("unisex floral", "categoria limitada"),
+    ("amaderado para hombre", "consulta que guarda preferencias"),
+    ("para mi", "recomendacion personalizada"),
+    ("mi perfil", "perfil del cliente"),
 ]
 
 

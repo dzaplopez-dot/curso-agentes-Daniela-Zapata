@@ -8,7 +8,7 @@ Fundación Cognitus · Entregable Módulo 10 · Demo Day **2 de diciembre de 202
 
 | Integrante | Responsabilidad |
 |---|---|
-| Daniela Zapata López | (por completar) |
+| Daniela Zapata López | Documentación, evidencias y guion del Demo Day |
 
 ---
 
@@ -18,7 +18,7 @@ Fundación Cognitus · Entregable Módulo 10 · Demo Day **2 de diciembre de 202
 dulce para la noche", y el asesor que responde cada consulta a mano.
 
 **Problema:** el catálogo está organizado por *inspirado en*, *familia olfativa* y *casa*
-(80 referencias, todas de 100 ml y $40.000), pero el cliente no conoce esa estructura: recuerda
+(80 referencias, todas de 65 ml y $40.000), pero el cliente no conoce esa estructura: recuerda
 marcas, no códigos. Cada consulta exige que alguien abra el PDF, busque, cotice y anote el
 pedido aparte.
 
@@ -37,12 +37,20 @@ Incluye:
 - Búsqueda por **inspirado en**, **casa**, **familia olfativa** y **género**.
 - Desambiguación cuando la marca tiene varias versiones (Sauvage / Sauvage Elixir,
   Chance / Chance Eau Tendre, Light Blue femenino y masculino, 212, Amber Oud).
-- Borrador de pedido con confirmación explícita (SÍ / NO) y descuento de stock transaccional.
-- Idempotencia por `(chat_id, msg_id)`: el mismo mensaje no crea dos pedidos.
+- Carrito con **varias referencias en un solo pedido**, visible con `/carrito` (borrador o último
+  confirmado); se pueden escribir varios códigos en un mensaje (`3603 y 2398`,
+  `dos unidades de 3603 y 2398`) y editarlo antes de confirmar (`quitar 3603`,
+  `cambiar 3603 a 2`, `/quitar`, `/cantidad`).
+- **Memoria de preferencias** por chat: guarda género, familias, casas e inspiraciones; `/perfil`
+  las muestra y `para mi` recomienda sin volver a preguntar.
+- Bienvenida del asesor especializado de EFY Perfumería.
+- Borrador con confirmación explícita (SÍ / NO) y descuento de stock transaccional para todo el carrito.
+- Idempotencia por `(chat_id, msg_id)`: el mismo mensaje no agrega dos ítems ni crea dos pedidos.
 - Panel HTML con pedidos, stock bajo y ranking de familias y casas.
-- 16 pruebas automatizadas (12 de flujo + 4 de la capa de backend).
+- 32 pruebas automatizadas (28 de flujo + 4 de la capa de backend); `pruebas.csv` detalla 24
+  casos representativos.
 
-No incluye: medios de pago, WhatsApp, presentaciones distintas de 100 ml, notas olfativas,
+No incluye: medios de pago, WhatsApp, presentaciones distintas de 65 ml, notas olfativas,
 facturación electrónica, envíos.
 
 ---
@@ -58,8 +66,10 @@ facturación electrónica, envíos.
 
 ```
 Telegram → NLU → orquestador → herramientas → SQLite → respuesta + panel
-                                 buscar_perfume · ver_stock
-                                 crear_borrador · confirmar_pedido
+                                  buscar · ver_stock · crear_borrador
+                                  confirmar · cancelar · quitar_item
+                                  cambiar_cantidad · preferencias
+                                  registrar_preferencias · recomendaciones
 ```
 
 Diagramas editables en `diagramas/*.mmd`, imágenes en `diagramas/*.png`.
@@ -72,7 +82,8 @@ antes de guardar.
 
 ## 4. Cómo probarlo
 
-Requisitos: Python 3.11+ y conexión a internet solo si se usa el LLM.
+Requisitos: Python 3.11+; se requiere internet para Telegram, para el LLM opcional y para
+Supabase/Postgres. Las pruebas y la demo en SQLite funcionan sin red.
 
 ```powershell
 cd entregable-modulo-10\proyecto
@@ -83,7 +94,8 @@ python -m pytest -q
 
 `python demo.py --reiniciar` crea la base, carga las 80 referencias y ejecuta una conversación
 de principio a fin. Deja la transcripción en `../evidencias/conversacion_demo.txt` y el panel
-en `../evidencias/panel.html` (abrir con el navegador).
+en `../evidencias/panel.html` (abrir con el navegador). Las evidencias se generan con una base
+limpia; `proyecto/efy.db` es estado local de prueba (ignorado por Git) y no se entrega.
 
 ### Conectar el bot a Telegram
 
@@ -105,11 +117,14 @@ python -m efy.telegram_bot
 | `EFY_BACKEND` | `sqlite` (por defecto) o `postgres` | no |
 | `DATABASE_URL` | cadena de conexión de Supabase/Postgres | solo con `postgres` |
 | `EFY_DB_PATH` | ruta de la base | no |
+| `EFY_CATALOGO` | ruta del CSV del catálogo | no |
 | `EFY_STOCK_INICIAL` | stock simulado por referencia (10) | no |
 | `EFY_PRECIO_DEFECTO` | precio único (40000) | no |
-| `EFY_ML_DEFECTO` | presentación (100) | no |
+| `EFY_ML_DEFECTO` | presentación (65) | no |
+| `EFY_STOCK_BAJO` | umbral del panel de stock bajo (5) | no |
 
-No hay credenciales en el repositorio; solo se documentan los nombres.
+Copiar `.env.example` y pegar el token real solo en `.env` (ignorado por Git). Si el token apareció
+en `.env.example`, revocarlo en BotFather y generar uno nuevo antes de compartir el repositorio.
 
 ### Cambiar a Supabase
 
@@ -118,7 +133,7 @@ pip install "psycopg[binary]"
 $env:EFY_BACKEND = "postgres"
 $env:DATABASE_URL = "postgresql://postgres:CLAVE@db.PROYECTO.supabase.co:5432/postgres"
 python demo.py            # crea las tablas y carga el catálogo en Supabase
-python scripts/migrar.py  # copia también perfumes y pedidos de la base local
+python scripts/migrar.py  # copia perfumes, pedidos, preferencias y sesiones de la base local
 ```
 
 El esquema se adapta solo: `BIGINT GENERATED BY DEFAULT AS IDENTITY`, `TIMESTAMPTZ` y
@@ -132,23 +147,26 @@ para el panel en vivo y el acceso por usuario.
 
 ## 5. Resultados
 
-- **Pruebas:** 16 de 16 en verde (`evidencias/pruebas_resultado.txt`). Detalle de casos y
-  resultados observados en `pruebas.csv`.
+- **Pruebas:** 32 de 32 en verde (`evidencias/pruebas_resultado.txt`). Detalle de 24 casos
+  representativos y resultados observados en `pruebas.csv`.
 - **Conversación real de la demo:** `evidencias/conversacion_demo.txt`.
-- **Panel con datos generados:** `evidencias/panel.html` (2 pedidos confirmados, $80.000,
-  stock 9 en las referencias vendidas).
+- **Panel con datos generados:** `evidencias/panel.html` (2 pedidos confirmados con 2 referencias
+  cada uno, $200.000; stock 9 en 3859, 2069 y 390, stock 8 en 440).
 
 Casos del módulo cubiertos:
 
 | Prueba exigida | Resultado observado |
 |---|---|
-| Caso normal | "como Sauvage para hombre" → 3859 y 2069 · 100 ml · $40.000 · pedido confirmado, stock 9 |
+| Caso normal | "como Sauvage para hombre" → 3859 y 2069 · 65 ml · $40.000 · pedido confirmado, stock 9 |
 | Dato faltante o ambiguo | "algo rico" pide género y familia; "quiero chance" lista 893 y 3647 |
 | Mensaje repetido | mismo `msg_id` dos veces → 1 solo pedido, aviso de duplicado |
 | Falla de herramienta | catálogo caído → "no pude consultar… no registré ningún pedido", 0 pedidos |
+| Preferencias | "amaderado para hombre" → `para mi` recomienda según el perfil guardado sin repetir preguntas |
+| Carrito editable | `quitar 3603`, `cambiar 2398 a 3` y volver a agregar `390` → $160.000; al quitar todo, carrito vacío |
 
-Casos extra probados: doble confirmación, cancelación, unisex limitado, búsqueda por casa y
-normalización de familias (`Aromática`/`AROMATICA`, `Fougere`/`Fougère`, `Maderosa`/`Amaderado`).
+Casos extra probados: doble confirmación, cancelación, unisex limitado, búsqueda por casa,
+bienvenida personalizada, stock reservado en el borrador y normalización de familias
+(`Aromática`/`AROMATICA`, `Fougere`/`Fougère`, `FLORAL-MADEROSA`).
 
 ---
 
@@ -156,7 +174,7 @@ normalización de familias (`Aromática`/`AROMATICA`, `Fougere`/`Fougère`, `Mad
 
 1. **Sin stock real.** Se simulan 10 unidades por referencia; el descuento es real en la base
    pero el inventario no viene de EFY.
-2. **Precio y presentación únicos** ($40.000 / 100 ml). Están en columnas con default para no
+2. **Precio y presentación únicos** ($40.000 / 65 ml). Están en columnas con default para no
    romper el esquema cuando existan otras presentaciones.
 3. **Unisex casi vacío:** solo 3 de 80 referencias. El bot avisa y ofrece alternativas.
 4. **Sin notas olfativas** en el catálogo impreso: no hay búsqueda semántica todavía.
@@ -191,11 +209,14 @@ entregable-modulo-10/
     ├── conftest.py
     ├── pytest.ini
     ├── requirements.txt
-    ├── .env.example
-    ├── scripts/migrar.py     (SQLite → Supabase)
-    ├── src/efy/              (agente, nlu, repositorio, db, panel, telegram)
-    └── tests/                (test_flujo.py, test_backend.py)
+     ├── .env.example
+     ├── scripts/migrar.py     (SQLite → Supabase)
+     ├── scripts/probar_llm.py (prueba manual del LLM opcional)
+     ├── src/efy/              (agent, nlu, repository, db, config, seed, texto, llm,
+     │                         panel, telegram_bot)
+     └── tests/                (test_flujo.py, test_backend.py)
 ```
 
-Fuente del catálogo: `Listado de EFY terminado para imprimir 2024.pdf` (escaneado, 6 páginas).
-Se convirtió a texto con render a 300 dpi y lectura visual, y se normalizó a `datos/catalogo.csv`.
+Fuente del catálogo: `Listado de EFY terminado para imprimir 2024.pdf` (escaneado, 6 páginas;
+archivo no incluido en el entregable). Se convirtió a texto con render a 300 dpi y lectura
+visual, y se normalizó a `datos/catalogo.csv`.

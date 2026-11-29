@@ -58,25 +58,28 @@ def generar(destino=None):
     perfumes = repository.listar_todo()
     todos = repository.pedidos()
     confirmados = [p for p in todos if p["estado"] == "confirmado"]
-    unidades = sum(int(p["cantidad"]) for p in confirmados)
-    ingresos = sum(float(p["precio"]) * int(p["cantidad"]) for p in confirmados)
+    unidades = sum(int(p["unidades"]) for p in confirmados)
+    ingresos = sum(float(p["total"]) for p in confirmados)
     bajo = repository.stock_bajo()
     inventario = sum(int(p["stock"]) for p in perfumes)
 
     familias = Counter()
     casas = Counter()
     for p in confirmados:
-        familias[p["familia_base"]] += int(p["cantidad"])
-        casas[p["casa"]] += int(p["cantidad"])
+        for item in p["items"]:
+            familias[item["familia_base"]] += int(item["cantidad"])
+            casas[item["casa"]] += int(item["cantidad"])
 
     filas_pedidos = [
         (
             f"#{p['id']}",
             p["creado_en"],
-            p["codigo"],
-            f"{p['inspirado_en']} ({p['casa']})",
-            p["cantidad"],
-            formatear_precio(float(p["precio"]) * int(p["cantidad"])),
+            ", ".join(
+                f"{item['cantidad']}×{item['codigo']} {item['inspirado_en']}"
+                for item in p["items"]
+            ),
+            p["unidades"],
+            formatear_precio(p["total"]),
             p["estado"],
         )
         for p in todos[:15]
@@ -115,7 +118,7 @@ def generar(destino=None):
 
   <section>
     <h2>Últimos pedidos</h2>
-    {_tabla(("Pedido", "Fecha", "Código", "Perfume", "Cant.", "Total", "Estado"), filas_pedidos)}
+    {_tabla(("Pedido", "Fecha", "Referencias", "Cant.", "Total", "Estado"), filas_pedidos)}
   </section>
 
   <section>
@@ -135,7 +138,7 @@ def generar(destino=None):
 </main>
 <footer>
   Datos de demostración. El stock parte de {config.STOCK_INICIAL} unidades por referencia y
-  se descuenta solo al confirmar un pedido. Precio único {formatear_precio(config.PRECIO_DEFECTO)} · 100 ml.
+  se descuenta solo al confirmar un pedido. Precio único {formatear_precio(config.PRECIO_DEFECTO)} · {config.ML_DEFECTO} ml.
   Backend: {config.BACKEND}.
 </footer>
 </body>

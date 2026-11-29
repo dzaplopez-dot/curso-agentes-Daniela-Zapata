@@ -1,4 +1,4 @@
-"""Copia el catálogo y los pedidos de la base local SQLite al backend configurado.
+"""Copia catálogo, pedidos, preferencias y sesiones al backend configurado.
 
 Uso:
     $env:EFY_BACKEND = "postgres"
@@ -20,20 +20,35 @@ def leer_sqlite():
         raise SystemExit(f"No existe la base local {config.DB_PATH}. Ejecuta demo.py primero.")
     con = sqlite3.connect(config.DB_PATH)
     con.row_factory = sqlite3.Row
-    perfumes = [dict(r) for r in con.execute("SELECT * FROM perfumes")]
-    pedidos = [dict(r) for r in con.execute("SELECT * FROM pedidos")]
+    tablas = {fila[0] for fila in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+
+    def filas(nombre):
+        if nombre not in tablas:
+            return []
+        return [dict(r) for r in con.execute(f"SELECT * FROM {nombre}")]
+
+    datos = (
+        filas("perfumes"),
+        filas("pedidos"),
+        filas("preferencias"),
+        filas("sesiones"),
+    )
     con.close()
-    return perfumes, pedidos
+    return datos
 
 
 def main():
     if config.BACKEND != "postgres":
         raise SystemExit("Define EFY_BACKEND=postgres y DATABASE_URL antes de migrar.")
 
-    perfumes, pedidos = leer_sqlite()
-    print(f"Origen: {len(perfumes)} perfumes · {len(pedidos)} pedidos")
+    perfumes, pedidos, preferencias, sesiones = leer_sqlite()
+    print(
+        f"Origen: {len(perfumes)} perfumes · {len(pedidos)} pedidos · "
+        f"{len(preferencias)} preferencias · {len(sesiones)} sesiones"
+    )
 
     db.inicializar()
+    ids = {}
     with db.conectar() as con:
         for p in perfumes:
             con.execute(
@@ -53,23 +68,69 @@ def main():
                     p["stock"], p["activo"],
                 ),
             )
+
         for pedido in pedidos:
             existente = con.execute(
                 "SELECT id FROM pedidos WHERE chat_id = ? AND msg_id = ?",
                 (pedido["chat_id"], pedido["msg_id"]),
             ).fetchone()
             if existente:
+                ids[pedido["id"]] = int(existente["id"])
                 continue
-            con.execute(
+            cursor = con.execute(
                 """
                 INSERT INTO pedidos (chat_id, codigo, cantidad, estado, msg_id, creado_en)
                 VALUES (?, ?, ?, ?, ?, ?)
+                RETURNING id
                 """,
                 (
                     pedido["chat_id"], pedido["codigo"], pedido["cantidad"],
                     pedido["estado"], pedido["msg_id"], pedido["creado_en"],
                 ),
             )
+            ids[pedido["id"]] = int(cursor.fetchone()["id"])
+
+        for pedido in pedidos:
+            grupo = ids.get(pedido["grupo_id"] or pedido["id"])
+            destino = ids.get(pedido["id"])
+            if grupo and destino:
+                con.execute(
+                    "UPDATE pedidos SET grupo_id = ? WHERE id = ?", (grupo, destino)
+                )
+
+        for registro in preferencias:
+            con.execute(
+                """
+                INSERT INTO preferencias
+                    (chat_id, genero, familias, casas, inspiraciones, actualizado_en)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (chat_id) DO UPDATE SET
+                    genero = excluded.genero,
+                    familias = excluded.familias,
+                    casas = excluded.casas,
+                    inspiraciones = excluded.inspiraciones,
+                    actualizado_en = excluded.actualizado_en
+                """,
+                (
+                    registro["chat_id"], registro["genero"], registro["familias"],
+                    registro["casas"], registro["inspiraciones"],
+                    registro["actualizado_en"],
+                ),
+            )
+
+        for registro in sesiones:
+            pedido_id = ids.get(registro["pedido_id"]) if registro["pedido_id"] else None
+            con.execute(
+                """
+                INSERT INTO sesiones (chat_id, pedido_id, actualizado_en)
+                VALUES (?, ?, ?)
+                ON CONFLICT (chat_id) DO UPDATE SET
+                    pedido_id = excluded.pedido_id,
+                    actualizado_en = excluded.actualizado_en
+                """,
+                (registro["chat_id"], pedido_id, registro["actualizado_en"]),
+            )
+
     print("Migración terminada. Verifica el conteo en el panel o en el Table editor.")
 
 

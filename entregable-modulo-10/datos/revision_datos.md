@@ -23,7 +23,7 @@ CHIPRE 2 · CITRICA 2 · AMBARADA 2.
 ## Campos ausentes en el catálogo
 
 - **Precio**: no aparece. Se asume $40.000 en `precio` (default de columna).
-- **Presentación**: no aparece. Se asume 100 ml.
+- **Presentación**: no aparece. Se asume 65 ml.
 - **Stock**: no existe. Se siembra con 10 unidades editables.
 - **Notas olfativas**: no existen → no se puede hacer búsqueda semántica todavía.
 - **Fotos**: el PDF solo trae tabla, sin imágenes de producto.
@@ -46,8 +46,8 @@ Corregir en origen cuando se digitalice:
 | Como aparece | Acción |
 |---|---|
 | `VICTORIA"S SECRET` (comilla recta) | Normalizado a `VICTORIA'S SECRET` |
-| `ARMANI` y `GIORGIO ARMANI` | Misma casa con dos nombres → unificar |
-| `PRECICE TERNATIONAL` (ref. 764 SWISS ARMY) | DudosO; probablemente `PRESTIGE INTERNATIONAL`. **No corregido sin confirmar.** |
+| `ARMANI` y `GIORGIO ARMANI` | Misma casa con dos nombres; pendiente de unificar. **No corregido sin confirmar.** |
+| `PRECICE TERNATIONAL` (ref. 764 SWISS ARMY) | Dudoso; probablemente `PRESTIGE INTERNATIONAL`. **No corregido sin confirmar.** |
 | `JEAN PAUL GAUTIER` | La marca real es `GAULTIER`. **No corregido sin confirmar.** |
 
 ## Ambigüedades reales útiles para las pruebas

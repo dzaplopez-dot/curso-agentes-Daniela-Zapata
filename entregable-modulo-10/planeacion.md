@@ -63,10 +63,10 @@ Archivo editable: `diagramas/arquitectura.mmd` · Imagen: `diagramas/arquitectur
 | Componente | Implementación | Qué información pasa |
 |---|---|---|
 | Canal | Telegram (python-telegram-bot) | texto del cliente + `message_id` |
-| NLU | reglas en `nlu.py`; LLM opcional | texto → `{inspirado, casa, familia, genero, cantidad}` |
-| Agente | `agent.py`, máquina de estados | filtros → herramienta → respuesta en español |
-| Herramientas | `repository.py` | `buscar_perfume`, `ver_stock`, `crear_borrador`, `confirmar_pedido` |
-| Datos | SQLite local o Supabase/Postgres con `EFY_BACKEND` | `perfumes`, `pedidos`, `sesiones` |
+| NLU | reglas en `nlu.py`; LLM opcional | texto → `intencion`, `codigos`, `codigo_item`, `nueva_cantidad`, `inspirado`, `casa`, `familia`, `genero`, `cantidad` |
+| Agente | `agent.py`, máquina de estados | intención + filtros → herramienta → respuesta en español |
+| Herramientas | `repository.py` | `buscar`, `ver_stock`, `crear_borrador`, `confirmar`, `cancelar`, `preferencias`, `registrar_preferencias`, `recomendaciones`, `quitar_item`, `cambiar_cantidad` |
+| Datos | SQLite local o Supabase/Postgres con `EFY_BACKEND` | `perfumes`, `pedidos`, `sesiones`, `preferencias` |
 | Salida | `panel.py` → HTML estático | pedidos, stock bajo, familias y casas más pedidas |
 
 **Qué interpreta la IA y qué ejecuta el código.** El modelo (o las reglas, si no hay API key)
@@ -84,35 +84,37 @@ consultarlo.
 - Búsqueda por `inspirado_en`, `casa`, `familia_base` y `genero`.
 - Manejo de ambigüedad (Sauvage / Sauvage Elixir, Chance / Chance Eau Tendre, Light Blue
   femenino y masculino, 212).
-- Borrador con confirmación explícita y descuento de stock transaccional.
+- Borrador con confirmación explícita y descuento de stock transaccional; carrito editable con
+  `quitar` y `cambiar`.
+- Memoria de preferencias por chat, recomendación `para mi` y perfil consultable con `/perfil`.
 - Idempotencia por `(chat_id, msg_id)` para no duplicar pedidos.
 - Panel HTML con pedidos, stock bajo y ranking de familias y casas.
-- 16 pruebas automatizadas (flujo del agente + capa de backend).
+- 32 pruebas automatizadas (flujo del agente + capa de backend).
 
 **Fuera de alcance (siguiente etapa)**
 
 - Medios de pago y pasarela.
 - WhatsApp (Telegram es el canal del ejercicio).
-- Presentaciones distintas de 100 ml y precios distintos de $40.000.
+- Presentaciones distintas de 65 ml y precios distintos de $40.000.
 - Notas olfativas y búsqueda semántica (el PDF no las trae).
 - Nómina, facturación electrónica, envíos.
 
 **Tareas y responsables**
 
-| Tarea | Responsable |
+| Tarea | Estado |
 |---|---|
-| Extracción y normalización del catálogo | por asignar |
-| Agente, herramientas y pruebas | por asignar |
-| Panel y evidencias | por asignar |
-| Guion del Demo Day | por asignar |
+| Extracción y normalización del catálogo | Completado |
+| Agente, herramientas y pruebas | Completado |
+| Panel y evidencias | Completado |
+| Guion del Demo Day | Completado |
 
-**Dudas por validar con mentores y con EFY**
+**Dudas y decisiones**
 
-1. `PRECICE TERNATIONAL` (ref. 764) y `JEAN PAUL GAUTIER`: ¿son errores del catálogo impreso?
-2. ¿El stock real se maneja hoy? El ejercicio simula 10 unidades por referencia.
-3. ¿Se usa Supabase para la entrega (panel en vivo y acceso por usuario) o se queda SQLite
-   como respaldo de la demo?
-4. ¿Se permite decir "inspirado en X" con el nombre de la marca original en el chat?
+1. Pendiente de confirmar con EFY: `PRECICE TERNATIONAL` (ref. 764) y `JEAN PAUL GAUTIER`
+   se conservan tal cual en el catálogo; ver `datos/revision_datos.md`.
+2. Resuelto para la demo: el stock es simulado, 10 unidades por referencia.
+3. Resuelto: SQLite para la demo y Supabase disponible con `EFY_BACKEND=postgres`.
+4. Resuelto: se dice "inspirado en X" sin certificar similitud ni precios con el original.
 
 ---
 
@@ -120,9 +122,9 @@ consultarlo.
 
 | Primer plan | Plan actual | Motivo |
 |---|---|---|
-| Precio por referencia y filtros por rango de precio | Precio único $40.000 en columna con default | El catálogo no trae precios; EFY confirmó un solo precio |
+| Precio por referencia y filtros por rango de precio | Precio único $40.000 en columna con default | El catálogo no trae precios; se asumió un solo precio pendiente de confirmación |
 | Recomendar "la alternativa más barata" | Recomendar por familia olfativa en otra casa | Sin variación de precio, el eje útil es el perfil olfativo |
-| Presentaciones variables (50/100 ml) | Solo 100 ml, pero `ml` queda como columna | No hay información de otras presentaciones; el esquema no se rompe cuando lleguen |
+| Presentaciones variables (50/65 ml) | Solo 65 ml, pero `ml` queda como columna | No hay información de otras presentaciones; el esquema no se rompe cuando lleguen |
 | Supabase como base obligatoria | Selector `EFY_BACKEND=sqlite|postgres` | Permite probar y demostrar sin credenciales; Supabase queda disponible con el mismo esquema y las mismas pruebas |
 | LLM obligatorio para entender el mensaje | LLM opcional, reglas deterministas como respaldo | Las pruebas y la demo deben correr sin API key ni costo |
 | "Igual al original" como argumento de venta | El bot dice "inspirado en" y no certifica similitud | Evita afirmaciones que EFY no puede respaldar |

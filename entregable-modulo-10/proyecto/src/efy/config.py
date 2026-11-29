@@ -11,7 +11,7 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parents[2]
 RAIZ_ENTREGABLE = BASE_DIR.parent
 
-DB_PATH = Path(os.getenv("EFY_DB_PATH", str(BASE_DIR / "efy.db")))
+DB_PATH = Path(os.getenv("EFY_DB_PATH", "").strip() or str(BASE_DIR / "efy.db"))
 CATALOGO = Path(os.getenv("EFY_CATALOGO", str(RAIZ_ENTREGABLE / "datos" / "catalogo.csv")))
 
 BACKEND = os.getenv("EFY_BACKEND", "sqlite").strip().lower()
@@ -25,5 +25,5 @@ LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
 STOCK_INICIAL = int(os.getenv("EFY_STOCK_INICIAL", "10"))
 PRECIO_DEFECTO = int(os.getenv("EFY_PRECIO_DEFECTO", "40000"))
-ML_DEFECTO = int(os.getenv("EFY_ML_DEFECTO", "100"))
+ML_DEFECTO = int(os.getenv("EFY_ML_DEFECTO", "65"))
 STOCK_BAJO = int(os.getenv("EFY_STOCK_BAJO", "5"))

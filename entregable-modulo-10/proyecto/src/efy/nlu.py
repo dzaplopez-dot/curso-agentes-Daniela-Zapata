@@ -6,6 +6,17 @@ from .texto import contiene, normalizar
 CONFIRMAR = {"SI", "S", "CONFIRMO", "CONFIRMAR", "DALE", "OK", "OKAY", "LISTO", "CLARO", "1"}
 CANCELAR = {"NO", "N", "CANCELAR", "CANCELA", "CANCELO", "NADA", "0"}
 SALUDOS = ("HOLA", "BUENAS", "BUEN DIA", "BUENOS DIAS", "BUENAS TARDES", "BUENAS NOCHES", "HEY")
+CARRITO = ("CARRITO", "VER CARRITO", "MI CARRITO", "MI PEDIDO", "VER PEDIDO")
+RECOMENDAR = (
+    "PARA MI", "ALGO PARA MI", "RECOMIENDAME", "RECOMENDAME",
+    "RECOMIENDAME ALGO PARA MI", "RECOMIENDA ALGO PARA MI",
+    "LO QUE ME GUSTA", "SEGUN MI PERFIL",
+)
+PERFIL = ("PERFIL", "MI PERFIL", "MIS PREFERENCIAS")
+QUITAR_RE = re.compile(r"^(?:QUITAR|SACAR|ELIMINAR)\s+(\d{3,4})$")
+CANTIDAD_RE = re.compile(
+    r"^(?:CAMBIAR|CANTIDAD|MODIFICAR|SET)\s+(\d{3,4})\s+(?:A\s+)?(\d{1,2})$"
+)
 
 PALABRAS_FAMILIA = {
     "FLORAL": ("FLORAL", "FLORES", "FLOR"),
@@ -26,6 +37,7 @@ PALABRAS_GENERO = {
 }
 
 NUMEROS = {"UN": 1, "UNO": 1, "DOS": 2, "TRES": 3, "CUATRO": 4, "CINCO": 5}
+UNIDADES = ("UNIDAD", "UNIDADES", "FRASCO", "FRASCOS", "BOTELLA", "BOTELLAS")
 
 VACIAS = {
     "ALGO", "RICO", "RICA", "PERFUME", "PERFUMES", "QUIERO", "QUISIERA", "BUSCO", "BUSCAR",
@@ -93,25 +105,72 @@ def _cantidad(texto_norm):
     return 1
 
 
-def _codigo(texto_norm):
-    m = re.search(r"\b(\d{3,4})\b", texto_norm)
-    return m.group(1) if m else None
+def _cantidad_antes(texto_norm, inicio):
+    previo = texto_norm[max(0, inicio - 40):inicio].strip()
+    m = re.search(
+        r"(\d{1,2})\s*(?:X|POR)?\s*(?:UNIDADES?|FRASCOS?|BOTELLAS?)?\s*(?:DE)?\s*$",
+        previo,
+    )
+    if m:
+        return max(1, int(m.group(1)))
+    for palabra, valor in NUMEROS.items():
+        if re.search(rf"\b{palabra}\s+(?:UNIDADES?|FRASCOS?|BOTELLAS?)?\s*(?:DE)?\s*$", previo):
+            return valor
+    return 1
+
+
+def _codigos(texto_norm):
+    texto_codigos = re.sub(r"(?<=\d)X(?=\d)", " ", texto_norm)
+    salida = []
+    for coincidencia in re.finditer(r"\b(\d{3,4})\b", texto_codigos):
+        siguiente = texto_codigos[coincidencia.end():].strip().split()
+        if siguiente and siguiente[0] in UNIDADES:
+            continue
+        codigo = coincidencia.group(1)
+        cantidad = _cantidad_antes(texto_codigos, coincidencia.start())
+        existente = next((item for item in salida if item["codigo"] == codigo), None)
+        if existente:
+            existente["cantidad"] += cantidad
+        else:
+            salida.append({"codigo": codigo, "cantidad": cantidad})
+    return salida
 
 
 def _reglas(texto, nombres, casas):
     texto_norm = normalizar(texto)
     palabras = texto_norm.split()
     intencion = "buscar"
-    if texto_norm in CONFIRMAR or (len(palabras) <= 3 and palabras and palabras[0] in CONFIRMAR):
+    codigo_item = None
+    nueva_cantidad = None
+    quitar = QUITAR_RE.match(texto_norm)
+    cambiar = CANTIDAD_RE.match(texto_norm)
+    if quitar:
+        intencion = "quitar"
+        codigo_item = quitar.group(1)
+    elif cambiar:
+        intencion = "cantidad_item"
+        codigo_item = cambiar.group(1)
+        nueva_cantidad = max(1, int(cambiar.group(2)))
+    elif texto_norm in CONFIRMAR or (len(palabras) <= 3 and palabras and palabras[0] in CONFIRMAR):
         intencion = "confirmar"
     elif texto_norm in CANCELAR or (len(palabras) <= 3 and palabras and palabras[0] in CANCELAR):
         intencion = "cancelar"
+    elif texto_norm in CARRITO:
+        intencion = "carrito"
+    elif texto_norm in RECOMENDAR:
+        intencion = "recomendar"
+    elif texto_norm in PERFIL:
+        intencion = "perfil"
     elif texto_norm.startswith(SALUDOS):
         intencion = "saludo"
+    codigos = _codigos(texto_norm)
     salida = {
         "intencion": intencion,
-        "codigo": _codigo(texto_norm),
-        "cantidad": _cantidad(texto_norm),
+        "codigo": codigos[0]["codigo"] if codigos else None,
+        "codigos": codigos,
+        "codigo_item": codigo_item,
+        "nueva_cantidad": nueva_cantidad,
+        "cantidad": codigos[0]["cantidad"] if codigos else _cantidad(texto_norm),
         "inspirado": _inspirado(texto_norm, nombres),
         "casa": _casa(texto_norm, casas),
         "familia": _familia(texto_norm),

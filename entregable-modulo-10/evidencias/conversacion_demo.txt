@@ -1,39 +1,53 @@
 Conversación de demostración · bot EFY
 ============================================================
 
-[consulta] Cliente: hola
-EFY: Hola, soy el asesor de EFY. Te ayudo a encontrar un perfume y a dejar el pedido listo.
+[bienvenida del asesor] Cliente: hola
+EFY: Hola, soy tu asesor especializado de EFY Perfumería. Estoy aquí para ayudarte a encontrar el perfume que revela tu esencia.
 
 Puedes pedirme cosas como:
 • "algo como Sauvage para hombre"
 • "un perfume floral para mujer"
 • "amaderado, dos unidades"
-• o escribe un código, por ejemplo 3859
+• "3603 y 2398" para agregar dos referencias en un mensaje
+• "para mí" y te recomiendo según lo que te ha gustado
 
-Todas las referencias son de 100 ml y cuestan $40.000.
-Te muestro opciones reales del catálogo y solo confirmo cuando me digas SÍ.
+Todas las referencias son de 65 ml y cuestan $40.000. Te muestro opciones reales del catálogo y solo confirmo cuando me dices SÍ.
+Edición: "quitar 3603", "cambiar 3603 a 2".
+Escribe /carrito para ver tu pedido y /perfil para ver tus preferencias.
 
 [consulta] Cliente: busco algo como sauvage para hombre
 EFY: Encontré 2 referencias:
 
 • 3859 · SAUVAGE (CHRISTIAN DIOR)
-  Aromática Fougére · 100 ml · $40.000 · stock 10
+  Aromática Fougére · 65 ml · $40.000 · stock 10
 • 2069 · SAUVAGE ELIXIR POUR (CHRISTIAN DIOR)
-  Aromática Fougere · 100 ml · $40.000 · stock 10
+  Aromática Fougere · 65 ml · $40.000 · stock 10
 
-Todas son de 100 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
+Todas son de 65 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
 
-[eleccion] Cliente: 3859
+[dos referencias en un mensaje] Cliente: 3859 y 2069
 EFY: Borrador #1
-1 × 3859 SAUVAGE (CHRISTIAN DIOR) · 100 ml
-Total: $40.000
+• 1 × 3859 SAUVAGE (CHRISTIAN DIOR) · 65 ml
+• 1 × 2069 SAUVAGE ELIXIR POUR (CHRISTIAN DIOR) · 65 ml
+Total: $80.000
 
-Responde SÍ para confirmar o NO para cancelar. Todavía no se descontó stock.
+Responde con otro código para agregar referencias, SÍ para confirmar todo o NO para cancelar. Todavía no se descontó stock.
 
-[confirmacion] Cliente: si
+[carrito] Cliente: ver carrito
+EFY: Carrito del pedido #1
+• 1 × 3859 SAUVAGE (CHRISTIAN DIOR) · 65 ml
+• 1 × 2069 SAUVAGE ELIXIR POUR (CHRISTIAN DIOR) · 65 ml
+Total: $80.000
+
+Responde con otro código para agregar referencias, SÍ para confirmar todo o NO para cancelar.
+
+[confirmacion multiple] Cliente: si
 EFY: Pedido #1 confirmado.
-1 × 3859 SAUVAGE · $40.000
+• 1 × 3859 SAUVAGE (CHRISTIAN DIOR) · 65 ml
+• 1 × 2069 SAUVAGE ELIXIR POUR (CHRISTIAN DIOR) · 65 ml
+Total: $80.000
 Stock restante de 3859: 9 unidades.
+Stock restante de 2069: 9 unidades.
 Puedes recogerlo en el local o pedir envío.
 
 [sin coincidencia] Cliente: quiero baccarat rouge
@@ -48,30 +62,71 @@ Ejemplo: "amaderado para hombre".
 EFY: Encontré 6 referencias:
 
 • 2206 · 212 HEROES FOREVER YOUNG (CAROLINA HERRERA)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 3603 · 212 VIP ROSE (CAROLINA HERRERA)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 612 · 360° PURPLE (PERRY ELLIS)
-  Floral Maderosa · 100 ml · $40.000 · stock 10
+  Floral Maderosa · 65 ml · $40.000 · stock 10
 • 3863 · AGUA DEL SOL (ESCADA)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 2398 · CAN CAN (PARIS HILTON)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 3647 · CHANCE EAU TENDRE (CHANEL)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 
-Todas son de 100 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
+Todas son de 65 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
 
-[eleccion] Cliente: 390
-EFY: Borrador #2
-1 × 390 GOLD RUSH (PARIS HILTON) · 100 ml
+[dos referencias en un mensaje] Cliente: 390 y dos unidades de 440
+EFY: Borrador #3
+• 1 × 390 GOLD RUSH (PARIS HILTON) · 65 ml
+• 2 × 440 AVENTUS (CREED) · 65 ml
+Total: $120.000
+
+Responde con otro código para agregar referencias, SÍ para confirmar todo o NO para cancelar. Todavía no se descontó stock.
+
+[editar carrito] Cliente: quitar 390
+EFY: Quité 390. Así quedó tu carrito:
+• 2 × 440 AVENTUS (CREED) · 65 ml
+Total: $80.000
+
+SÍ para confirmar todo o NO para cancelar. Todavía no se descontó stock.
+
+[editar carrito] Cliente: cambiar 440 a 1
+EFY: Cantidad actualizada: 1 × 440.
+• 1 × 440 AVENTUS (CREED) · 65 ml
 Total: $40.000
 
-Responde SÍ para confirmar o NO para cancelar. Todavía no se descontó stock.
+SÍ para confirmar todo o NO para cancelar. Todavía no se descontó stock.
 
-[confirmacion] Cliente: si
-EFY: Pedido #2 confirmado.
-1 × 390 GOLD RUSH · $40.000
+[editar carrito] Cliente: cambiar 440 a 2
+EFY: Cantidad actualizada: 2 × 440.
+• 2 × 440 AVENTUS (CREED) · 65 ml
+Total: $80.000
+
+SÍ para confirmar todo o NO para cancelar. Todavía no se descontó stock.
+
+[reincorporar referencia] Cliente: 390
+EFY: Borrador #4
+• 2 × 440 AVENTUS (CREED) · 65 ml
+• 1 × 390 GOLD RUSH (PARIS HILTON) · 65 ml
+Total: $120.000
+
+Responde con otro código para agregar referencias, SÍ para confirmar todo o NO para cancelar. Todavía no se descontó stock.
+
+[carrito editado] Cliente: ver carrito
+EFY: Carrito del pedido #4
+• 2 × 440 AVENTUS (CREED) · 65 ml
+• 1 × 390 GOLD RUSH (PARIS HILTON) · 65 ml
+Total: $120.000
+
+Responde con otro código para agregar referencias, SÍ para confirmar todo o NO para cancelar.
+
+[confirmacion multiple] Cliente: si
+EFY: Pedido #4 confirmado.
+• 2 × 440 AVENTUS (CREED) · 65 ml
+• 1 × 390 GOLD RUSH (PARIS HILTON) · 65 ml
+Total: $120.000
+Stock restante de 440: 8 unidades.
 Stock restante de 390: 9 unidades.
 Puedes recogerlo en el local o pedir envío.
 
@@ -79,16 +134,60 @@ Puedes recogerlo en el local o pedir envío.
 EFY: No tenemos referencias unisex para esa búsqueda. Estas son las más cercanas:
 
 • 2206 · 212 HEROES FOREVER YOUNG (CAROLINA HERRERA)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 3603 · 212 VIP ROSE (CAROLINA HERRERA)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 612 · 360° PURPLE (PERRY ELLIS)
-  Floral Maderosa · 100 ml · $40.000 · stock 10
+  Floral Maderosa · 65 ml · $40.000 · stock 10
 • 3863 · AGUA DEL SOL (ESCADA)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 2398 · CAN CAN (PARIS HILTON)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 • 3647 · CHANCE EAU TENDRE (CHANEL)
-  Floral Frutal · 100 ml · $40.000 · stock 10
+  Floral Frutal · 65 ml · $40.000 · stock 10
 
-Todas son de 100 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
+Todas son de 65 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
+
+[consulta que guarda preferencias] Cliente: amaderado para hombre
+EFY: Encontré 6 referencias:
+
+• 3725 · ADRENALINE (ENRIQUE IGLESIAS)
+  Maderosa Especiada · 65 ml · $40.000 · stock 10
+• 2838 · BLEU DE CHANEL (CHANEL)
+  Maderosa Aromática · 65 ml · $40.000 · stock 10
+• 755 · BVLGARI (BVLGARI)
+  Maderosa Floral · 65 ml · $40.000 · stock 10
+• 2080 · DIESEL PLUS PLUS. (DIESEL)
+  Maderosa Oriental · 65 ml · $40.000 · stock 10
+• 718 · FAHRENHEIT (CHRISTIAN DIOR)
+  Maderosa Floral · 65 ml · $40.000 · stock 10
+• 1054 · GIVENCHY BLUE (GIVENCHY)
+  Maderosa Especiada · 65 ml · $40.000 · stock 10
+
+Todas son de 65 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
+
+[recomendacion personalizada] Cliente: para mi
+EFY: Para ti, según tu perfil:
+
+• 724 · ACQUA DE GIO MEN (GIORGIO ARMANI)
+  Aromática Acuática · 65 ml · $40.000 · stock 10
+• 1866 · DIAMONDS MEN (ARMANI)
+  Aromática Maderosa · 65 ml · $40.000 · stock 10
+• 3503 · EROS (VERSACE)
+  Aromática Fougére · 65 ml · $40.000 · stock 10
+• 719 · ETERNITY (CALVIN KLEIN)
+  Aromática Fougére · 65 ml · $40.000 · stock 10
+• 1125 · LACOSTE RED (LACOSTE)
+  Aromática Fougére · 65 ml · $40.000 · stock 10
+• 2977 · LEGEND (MONT BLANC)
+  Aromatica Fougére · 65 ml · $40.000 · stock 10
+
+Todas son de 65 ml y cuestan $40.000. Responde con el código de la que quieras y armo el borrador del pedido.
+
+[perfil del cliente] Cliente: mi perfil
+EFY: Tu perfil en EFY:
+• Género: hombre
+• Familias: Aromatica, Floral, Chipre, Maderosa
+• Casas: CHRISTIAN DIOR, CREED, PARIS HILTON
+• Inspiraciones: SAUVAGE, SAUVAGE ELIXIR POUR, AVENTUS, GOLD RUSH
+Dime «para mí» y te recomiendo con esto.

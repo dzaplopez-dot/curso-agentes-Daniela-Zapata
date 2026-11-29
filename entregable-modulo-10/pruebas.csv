@@ -1,7 +1,7 @@
 id,caso_tipo,entrada,resultado_esperado,resultado_observado,estado,evidencia
-T01,catalogo,cargan las 80 referencias del PDF,80 registros con codigo unico y 10 unidades c/u,80 registros · 80 codigos unicos · 10 uds · 100 ml · $40.000,PASS,test_catalogo_carga_las_80_referencias
-T02,caso normal,"busco algo como sauvage para hombre",2 opciones reales con precio y stock,3859 SAUVAGE y 2069 SAUVAGE ELIXIR POUR · 100 ml · $40.000 · stock 10,PASS,test_caso_normal / conversacion_demo.txt
-T03,caso normal,"3859 y luego SI",borrador y confirmacion con descuento de stock,Pedido #1 confirmado · stock restante 9,PASS,test_caso_normal / conversacion_demo.txt
+T01,catalogo,cargan las 80 referencias del PDF,80 registros con codigo unico y 10 unidades c/u,80 registros · 80 codigos unicos · 10 uds · 65 ml · $40.000,PASS,test_catalogo_carga_las_80_referencias
+T02,caso normal,"busco algo como sauvage para hombre",2 opciones reales con precio y stock,3859 SAUVAGE y 2069 SAUVAGE ELIXIR POUR · 65 ml · $40.000 · stock 10,PASS,test_caso_normal / conversacion_demo.txt
+T03,caso normal,"3859 y 2069 y luego SI",borrador de 2 referencias y confirmacion con descuento de stock,Pedido confirmado con 2 referencias · stock restante 9 en ambas,PASS,test_caso_normal / conversacion_demo.txt
 T04,dato ambiguo,"quiero chance",preguntar cual referencia antes de decidir,lista 893 CHANCE y 3647 CHANCE EAU TENDRE y pide codigo,PASS,test_dato_ambiguo_pregunta_en_vez_de_adivinar
 T05,sin coincidencia,"quiero baccarat rouge",no inventar referencias,"No manejamos inspirado en BACCARAT ROUGE; no crea pedido",PASS,test_sin_coincidencia_no_inventa
 T06,dato faltante,"algo rico",pedir genero y familia,"responde pidiendo genero y familia; no crea pedido",PASS,test_dato_faltante_pide_contexto
@@ -11,7 +11,15 @@ T09,doble confirmacion,"SI despues de confirmar",no descontar dos veces,"respond
 T10,cancelacion,"3859 y luego NO",no descontar stock,pedido cancelado · stock 10,PASS,test_cancelar_no_descuenta_stock
 T11,categoria limitada,"unisex floral",avisar que no hay unisex y ofrecer cercanas,"No tenemos referencias unisex para esa busqueda; 6 alternativas florales",PASS,test_unisex_limitado_ofrece_alternativas
 T12,busqueda por casa,"algo de christian dior",filtrar por casa,3859 · 2069 · 718,PASS,test_busqueda_por_casa
-T13,normalizacion,"Aromatica / AROMATICA / Fougere-Fougeere",tratar variantes como iguales,las tres variantes normalizan al mismo valor,PASS,test_normalizacion_de_familias
+T13,normalizacion,"Aromatica / AROMATICA / Fougere-Fougere / FLORAL-MADEROSA",tratar variantes como iguales,las variantes normalizan al mismo valor,PASS,test_normalizacion_de_familias
 T14,backend,"sentencia SQL con ? en backend postgres",traducir a %s,sentencia traducida a %s correctamente,PASS,test_sentencias_se_traducen_para_postgres
 T15,backend,"esquema con backend postgres",tipos propios de Postgres,BIGINT IDENTITY · TIMESTAMPTZ · UNIQUE(chat_id msg_id),PASS,test_esquema_postgres_usa_identidad_y_timestamptz
 T16,backend,"esquema con backend sqlite",tipos propios de SQLite,AUTOINCREMENT y sin TIMESTAMPTZ,PASS,test_esquema_sqlite_usa_autoincrement
+T17,bienvenida,"/start",saludo del asesor especializado,"Hola soy tu asesor especializado de EFY Perfumeria ... revela tu esencia",PASS,test_bienvenida_del_asesor_especializado
+T18,busqueda,"amaderado para hombre",mostrar solo referencias reales y datos basicos,"3725 y otras opciones de 65 ml sin texto de explicabilidad heredado",PASS,test_busqueda_muestra_opciones_reales
+T19,preferencias,"amaderado para hombre / para mi / mi perfil",recordar y recomendar sin preguntar,"perfil con MADEROSA y M; recomendacion segun perfil",PASS,test_preferencias_recomendacion_y_perfil
+T20,preferencias,"3859 y luego SI",aprender del pedido confirmado,"perfil con AROMATICA CHRISTIAN DIOR SAUVAGE y genero M",PASS,test_confirmacion_guarda_preferencias
+T21,carrito editable,"3603 y dos unidades de 2398 / quitar 3603 / cambiar 2398 a 3 / 390",editar el borrador sin perder el pedido,"quedan 3 x 2398 y 1 x 390 por $160.000; al quitar ambas el carrito queda vacio",PASS,test_carrito_editable_quitar_y_cambiar_cantidad
+T22,carrito editable,"cambiar 2398 a 2 con solo 3603 en el carrito",no editar una referencia ausente,"Esa referencia no esta en tu carrito",PASS,test_cambiar_referencia_ausente_en_carrito
+T23,carrito,"2398 y 612 / si / /carrito",mostrar el pedido recien confirmado,"Ultimo pedido confirmado con 2398 y 612 por $80.000 y aviso de stock descontado",PASS,test_carrito_muestra_el_ultimo_pedido_confirmado
+T24,stock,"cinco unidades de 3859 dos veces y luego 1 mas",no comprometer mas stock del disponible en el borrador,"el tercer intento avisa stock insuficiente; borrador queda en 10 unidades y stock sigue en 10 antes de confirmar",PASS,test_borrador_no_compromete_mas_stock_del_disponible

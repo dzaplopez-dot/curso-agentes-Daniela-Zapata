@@ -1,22 +1,30 @@
 flowchart TD
-    A["Cliente escribe en Telegram"] --> B{"¿El mensaje trae un código<br/>de 3 o 4 dígitos?"}
-    B -->|"Sí"| F["Mostrar ficha del perfume<br/>y crear borrador"]
-    B -->|"No"| C["Interpretar preferencias<br/>inspirado · casa · familia · género"]
-    C --> D{"¿Hay algún filtro?"}
-    D -->|"No"| D1["Preguntar género y familia"] --> C
-    D -->|"Sí"| E["Buscar en el catálogo real<br/>(80 referencias, 10 uds c/u)"]
-    E --> G{"Resultados"}
-    G -->|"0 y hay inspirado"| G1["Buscar misma familia olfativa"]
-    G1 --> G2{"¿Hay alternativas?"}
-    G2 -->|"Sí"| H["Listar opciones reales"]
-    G2 -->|"No"| G3["Decir que no se maneja<br/>No inventar referencias"]
-    G -->|"1"| F
-    G -->|"varias"| H
-    H --> I["Cliente responde con el código"] --> F
-    F --> J{"Confirma? SÍ / NO"}
-    J -->|"NO"| K["Cancelar borrador<br/>sin descontar stock"]
-    J -->|"SÍ"| L["Descontar stock y guardar pedido<br/>(idempotente por mensaje)"]
-    L --> M["Resumen con total y stock restante"]
-    L --> P["Panel: pedidos, stock bajo, familias"]
-    style G3 fill:#fde2e2,stroke:#a33
-    style L fill:#e2f0dd,stroke:#2f5c22
+    A["Cliente en Telegram<br/>/start, /perfil, /carrito o mensaje"] --> B{"¿Es comando?"}
+    B -->|"/start"| B1["Bienvenida del asesor EFY"]
+    B -->|"/perfil"| B2["Mostrar preferencias guardadas"]
+    B -->|"/carrito"| B3["Mostrar borrador o último pedido confirmado"]
+    B -->|"No"| C{"¿Trae un código de 3 o 4 dígitos?"}
+    C -->|"Sí"| F["Validar stock disponible<br/>y crear/actualizar borrador"]
+    C -->|"No"| D{"¿Quitar o cambiar cantidades?"}
+    D -->|"Sí"| D1["Editar el borrador<br/>quitar_item · cambiar_cantidad"] --> B3
+    D -->|"No"| E{"¿'para mi'?"}
+    E -->|"Sí"| R["Recomendar según preferencias<br/>recomendaciones"] --> H
+    E -->|"No"| I["Interpretar preferencias<br/>inspirado · casa · familia · género"]
+    I --> J{"¿Hay algún filtro?"}
+    J -->|"No"| J1["Preguntar género y familia"] --> I
+    J -->|"Sí"| K["Guardar preferencias<br/>y buscar en el catálogo real"]
+    K --> L{"Resultados"}
+    L -->|"0 y hay inspirado"| L1["Buscar misma familia olfativa"]
+    L1 --> L2{"¿Hay alternativas?"}
+    L2 -->|"Sí"| H["Listar opciones reales"]
+    L2 -->|"No"| L3["Decir que no se maneja<br/>No inventar referencias"]
+    L -->|"1"| F
+    L -->|"varias"| H
+    H --> M["Cliente responde con el código"] --> F
+    F --> N{"Confirma? SÍ / NO"}
+    N -->|"NO"| O["Cancelar borrador<br/>sin descontar stock"]
+    N -->|"SÍ"| Q["Descontar stock y guardar pedido<br/>(idempotente por mensaje)"]
+    Q --> S["Resumen con total y stock restante"]
+    Q --> T["Panel: pedidos, stock bajo, familias"]
+    style L3 fill:#fde2e2,stroke:#a33
+    style Q fill:#e2f0dd,stroke:#2f5c22
