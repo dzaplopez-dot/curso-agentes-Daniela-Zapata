@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Módulo 10 · EFY Perfumería · Daniela Zapata · Revisión ampliada</title>
+  <style>
+*{box-sizing:border-box}html,body{margin:0;background:#edf2f1;color:#172d3a;font:13px/1.42 Arial,"Liberation Sans",Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;min-height:297mm;margin:10mm auto;background:white;padding:13mm 15mm;box-shadow:0 8px 28px #172d3a22}
+header{background:#103448;color:white;margin:-13mm -15mm 12px;padding:13mm 15mm 9mm;border-bottom:5px solid #c6ed63}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#e1efec}.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#c6ed63;font-weight:bold}
+.seal{float:right;border:2px solid #c6ed63;color:#c6ed63;border-radius:50%;width:72px;height:72px;text-align:center;padding-top:16px;font-size:9px;font-weight:bold;line-height:1.35}
+.meta{font-size:11px;margin-top:9px;color:#d4e4e7}.intro{font-size:14px;background:#fff7df;border-left:4px solid #e2aa36;padding:10px 12px;margin:12px 0}
+h2{font-size:15px;margin:14px 0 5px;color:#087d73}ul{margin:5px 0 0;padding-left:19px}li{margin:3px 0}.box{border:1px solid #d6e4df;border-radius:7px;padding:8px 10px;margin-top:8px}.good{background:#eff8f4}.next{background:#f4f7fa}.feedback{background:#eaf4f2;border:1px dashed #84b8aa;padding:10px 12px;margin-top:12px;border-radius:7px}.links{font-size:10px;color:#465b65;margin-top:10px;overflow-wrap:anywhere}.links p{margin:4px 0}.links a{color:#087d73}.foot{font-size:9px;color:#526772;border-top:1px solid #d6e4df;padding-top:7px;margin-top:10px}
+.manual{background:#eff8f4;border-left:4px solid #087d73;padding:8px 12px;margin-top:8px}.manual b{color:#075d57}
+@page{size:A4;margin:0}@media print{html,body{background:white}.page{margin:0;box-shadow:none;min-height:297mm;padding:12mm 14mm}header{margin:-12mm -14mm 10px;padding:12mm 14mm 8mm}.intro{margin:9px 0}.box{margin-top:6px}h2{margin-top:10px}}
+section p{margin:6px 0 2px}.feedback b,.manual b{display:block}
+@media screen and (max-width:850px){.page{width:100%;min-height:auto;margin:0;padding:24px}header{margin:-24px -24px 12px;padding:24px}.seal{width:58px;height:58px;padding-top:12px;font-size:8px}h1{font-size:21px;padding-right:64px}}
+
+  
+.compact p{margin:4px 0 2px}.links p{line-height:1.32}@media print{body{font-size:13px;line-height:1.35}.page{padding:8mm 13mm 7mm}header{margin:-8mm -13mm 7px;padding:8mm 13mm 5mm}.box h2{margin-top:1px}.box,.manual{margin-top:6px;padding:6px 10px}h2{margin:7px 0 4px}.intro{margin:7px 0;padding:7px 10px;font-size:13.4px}.links,.foot{margin-top:7px}.foot{padding-top:5px}code{font-size:.94em}.links a{white-space:nowrap}.links p{max-width:610px;line-height:1.48}}
+
+header .seal{display:flex;align-items:center;justify-content:center;padding:0}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="seal">COGNITUS</div>
+    <div class="tag">Módulo 10 · Proyecto final</div>
+    <h1>Daniela Zapata</h1>
+    <p>Bot de pedidos para EFY Perfumería</p>
+    <div class="meta">Entrega posterior</div>
+  </header>
+
+  <div class="intro">
+    <b>En pocas palabras</b><br>
+    El bot simplifica la asesoría y los pedidos en Telegram con 80 referencias del catálogo EFY. En la demo confirmó un carrito por $80.000 y mostró el stock restante en SQLite local, con inventario de prueba.
+  </div>
+
+  <section>
+    <h2>Lo que hizo</h2>
+    <ul>
+      <li>Organizó el catálogo por casa, familia y género. El bot aclara búsquedas, guarda preferencias y ofrece un carrito editable con confirmación.</li>
+      <li>Generó un panel HTML de pedidos y stock bajo. Documentó la arquitectura y el flujo, y adjuntó un reporte de 32 pruebas aprobadas.</li>
+    </ul>
+  </section>
+
+  <section class="box good compact">
+    <h2>Cómo intervienen el modelo y el inventario</h2>
+    <ul>
+      <li><b>Modelo.</b> Con la integración habilitada, <code>nlu.interpretar()</code> llama a <code>llm.extraer()</code> en la ruta de búsqueda. El modelo configurable (por defecto <code>gpt-4o-mini</code>) ayuda a extraer filtros y cantidad del mensaje.</li>
+      <li><b>Catálogo.</b> El bot del repositorio filtra el catálogo en SQLite o PostgreSQL. Queda por verificar si la instalación local en Hermes usa el índice de Pinecone mencionado en la revisión.</li>
+      <li><b>Stock.</b> <code>crear_borrador()</code> valida disponibilidad. Ante la confirmación, <code>repository.confirmar()</code> descuenta cada referencia con una condición de stock suficiente y confirma todo el pedido en una transacción. Si alguna referencia falla, la transacción se revierte.</li>
+    </ul>
+  </section>
+
+  <section class="manual compact">
+    <b>Comentarios de Pablo</b>
+    <p>Buen trabajo de planeación, diseño del flujo y calidad del código. Identificaste una necesidad real de la perfumería: agilizar la asesoría y registrar pedidos. El bot puede ayudar en el día a día desde su primera versión. Llévalo pronto a producción con un piloto de alcance limitado. El uso real te mostrará qué consultas y pedidos requieren mejoras y qué funciones priorizar después.</p>
+  </section>
+
+  <section class="box next">
+    <h2>Qué conviene aclarar</h2>
+    <ul>
+      <li>Confirmar si el bot ya se usa con clientes de EFY y cómo se mantiene el inventario. Probar que la cancelación por chat se limite a borradores y que dos pedidos por la última unidad se resuelvan correctamente.</li>
+      <li>GPT-4o mini fue una buena elección inicial. Probar <code>gpt-6-luna</code> con las consultas y cantidades de la demo. OpenAI lo recomienda como reemplazo y prevé el retiro de GPT-4o mini el 14 de enero de 2027.</li>
+    </ul>
+  </section>
+
+  <section class="manual compact">
+    <b>Comentarios de William</b>
+    <p>Daniela, me gustó mucho cómo manejaste la memoria de las preferencias de los clientes y la capacidad del bot de identificar las diferentes versiones de un mismo perfume. También me pareció muy acertado que dejaras el manejo de los precios y el inventario directamente en la base de datos.</p><p>Te dejo un par de recomendaciones técnicas. Incorporaría en la conversación una pregunta muy sencilla. ¿El perfume es para ti o para regalar? Imagínate que le compro un perfume a mi mamá y de ahí en adelante el bot empieza a recomendarme perfumes de mujer, jajaja. Guardaría esa información por separado para mejorar las recomendaciones.</p><p>También aprovecharía las búsquedas que no generan resultados. Por ejemplo, en una de tus pruebas solicitan un Baccarat Rouge que no tienes en el catálogo. Registraría esas consultas en la base de datos y agregaría al panel un ranking de los perfumes más solicitados que actualmente no manejas.</p><p>Imagínate lo valiosa que sería esa información al momento de decidir qué nuevas referencias incorporar al negocio. Tus propios clientes te estarían diciendo qué productos deberías empezar a vender.</p>
+  </section>
+
+  <div class="links"><p><b>Fuentes</b> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/datos/revision_datos.md">Catálogo</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/diagramas/flujo.mmd">Diagrama</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/evidencias/video_demostracionEFY.mp4">Video (5:42)</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/evidencias/panel.html">Panel</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/proyecto/src/efy/nlu.py#L192-L202">Reglas y llamada opcional</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/proyecto/src/efy/llm.py#L15-L59">Modelo</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/proyecto/src/efy/repository.py#L19-L51">Búsqueda</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/proyecto/src/efy/repository.py#L244-L279">Confirmación</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/proyecto/tests/test_flujo.py#L59-L91">Pruebas</a> · <a href="https://github.com/dzaplopez-dot/curso-agentes-Daniela-Zapata/blob/3b3ef75f47a46c9384e905f6e2ee787212ef01fb/entregable-modulo-10/proyecto/src/efy/repository.py#L284-L301">Cancelación</a> · <a href="https://developers.openai.com/api/docs/deprecations">Retiro del modelo</a></p></div>
+  <div class="foot">Revisión estática del commit 3b3ef75f47a4 y revisión visual de la demo. El reporte de pruebas es evidencia entregada por la autora.</div>
+</main>
+</body>
+</html>
